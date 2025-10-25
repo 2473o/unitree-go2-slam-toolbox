@@ -15,6 +15,8 @@ def generate_launch_description():
     go2_core_pkg = get_package_share_directory("go2_core")
     go2_slam_pkg = get_package_share_directory("go2_slam")
     go2_perception_pkg = get_package_share_directory("go2_perception")
+
+    go2_navigation_dir = get_package_share_directory('go2_navigation2')
     
     # 添加启动开关
     use_slamtoolbox = DeclareLaunchArgument(
@@ -50,6 +52,13 @@ def generate_launch_description():
             ),
             condition=IfCondition(LaunchConfiguration('use_slamtoolbox'))
         )
+    
+    # nav2 导航系统
+    nav2_launch = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource([
+            os.path.join(go2_navigation_dir, 'launch', 'go2_nav2.launch.py')
+        ])
+    )
 
     # 包含rviz2
     rviz_node = Node(
@@ -65,5 +74,6 @@ def generate_launch_description():
         go2_robot_localization,
         go2_pointcloud_launch,
         go2_slamtoolbox_launch,
-        rviz_node
+        rviz_node,
+        nav2_launch
     ])
